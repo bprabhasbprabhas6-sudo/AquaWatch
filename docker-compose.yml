@@ -1,0 +1,60 @@
+# AquaWatch local stack (SQLite by default).
+# NOTE: this file lives at the project root, so the build context is '.' (the directory
+# containing backend/ and docker/). If you move this file into docker/, change context
+# to '..' and keep dockerfile: docker/Dockerfile.
+#
+# To use a .env file instead of the defaults below:
+#   1. Copy .env.example to .env
+#   2. Replace the `environment:` block with:  env_file: .env
+#      (set DATABASE_URL=sqlite:////app/data/aquawatch.db so the path is inside the container)
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    environment:
+      SECRET_KEY: "aquawatch-development-secret-change-me"
+      ACCESS_TOKEN_EXPIRE_MINUTES: "1440"
+      DATABASE_URL: "sqlite:////app/data/aquawatch.db"
+      LEAK_LOW_PCT: "8"
+      LEAK_MEDIUM_PCT: "15"
+      LEAK_HIGH_PCT: "25"
+      LEAK_CRITICAL_PCT: "35"
+      LEAK_ANALYSIS_WINDOW_MINUTES: "360"
+      AQUAWATCH_AUTO_SEED: "true"
+      AQUAWATCH_AUTO_SIMULATE: "false"
+      SIMULATION_INTERVAL_SECONDS: "10"
+      CORS_ORIGINS: "http://localhost,http://127.0.0.1,http://localhost:8000,http://127.0.0.1:8000"
+      # Enable this only when the PostgreSQL service below is enabled, and set
+      # DATABASE_URL to postgresql+psycopg2://aquawatch:change-me@postgres:5432/aquawatch
+    # depends_on:  # uncomment together with the postgres service
+    #   postgres:
+    #     condition: service_healthy
+    restart: unless-stopped
+
+  # PostgreSQL profile (optional). Start with:
+  #   docker compose --profile postgres up --build
+  # Then uncomment web.depends_on above and override web.DATABASE_URL with:
+  #   postgresql+psycopg2://aquawatch:change-me@postgres:5432/aquawatch
+  # postgres:
+  #   image: postgres:16-alpine
+  #   profiles: ["postgres"]
+  #   environment:
+  #     POSTGRES_DB: aquawatch
+  #     POSTGRES_USER: aquawatch
+  #     POSTGRES_PASSWORD: change-me
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U aquawatch -d aquawatch"]
+  #     interval: 5s
+  #     timeout: 5s
+  #     retries: 10
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+
+# volumes:  # uncomment together with the postgres service
+#   postgres_data:

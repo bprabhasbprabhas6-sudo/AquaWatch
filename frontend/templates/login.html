@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Sign in to the AquaWatch water utility operations dashboard.">
+  <title>Sign in · AquaWatch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%230e7490' d='M32 4C22 18 12 28 12 40a20 20 0 0 0 40 0C52 28 42 18 32 4Z'/%3E%3Cpath fill='%23fff' d='M24 42a8 8 0 0 0 8 8V26c-5 5-8 10-8 16Z' opacity='.85'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body class="login-page">
+  <main class="login-shell">
+    <section class="login-intro" aria-labelledby="login-intro-title">
+      <div class="login-intro__inner">
+        <div class="brand brand--inverse">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" focusable="false"><path d="M24 4C16 15 8 24 8 33a16 16 0 0 0 32 0C40 24 32 15 24 4Z"/><path class="brand__mark-detail" d="M17 34a7 7 0 0 0 7 7V20c-4 4-7 9-7 14Z"/></svg>
+          </span>
+          <span class="brand__text">
+            <strong>AquaWatch</strong>
+            <small>Intelligent Water Monitoring</small>
+          </span>
+        </div>
+
+        <h1 id="login-intro-title">Every drop accounted for.</h1>
+        <p class="login-intro__lead">
+          A single operations view for distribution, pressure, leakage detection and
+          maintenance planning across your network.
+        </p>
+
+        <ul class="login-features" aria-label="Platform capabilities">
+          <li>
+            <span class="login-features__icon" aria-hidden="true">◎</span>
+            <span><strong>Live network visibility</strong><small>Zones, pipelines and tank levels at a glance</small></span>
+          </li>
+          <li>
+            <span class="login-features__icon" aria-hidden="true">⌁</span>
+            <span><strong>Early leakage signals</strong><small>Pressure and flow anomalies surfaced automatically</small></span>
+          </li>
+          <li>
+            <span class="login-features__icon" aria-hidden="true">▤</span>
+            <span><strong>Actionable reporting</strong><small>Priorities and exports ready for the field team</small></span>
+          </li>
+        </ul>
+
+        <p class="login-intro__note">
+          <span aria-hidden="true">ⓘ</span>
+          Demonstration environment. Readings may be simulator-generated and are not
+          physical measurements.
+        </p>
+      </div>
+      <svg class="login-wave" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path d="M0 92c180 66 360 88 540 44 180-44 300-96 480-58 150 32 280 78 420 42v100H0Z"/>
+      </svg>
+    </section>
+
+    <section class="login-panel" aria-labelledby="login-form-title">
+      <div class="login-card">
+        <header class="login-card__header">
+          <p class="eyebrow">Operator access</p>
+          <h2 id="login-form-title">Welcome back</h2>
+          <p>Sign in with your utility account to open the operations dashboard.</p>
+        </header>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="username">Username or email</label>
+            <div class="input-wrap">
+              <span class="input-wrap__icon" aria-hidden="true">@</span>
+              <input id="username" name="username" type="text" autocomplete="username"
+                     placeholder="e.g. admin" required aria-describedby="usernameHelp">
+            </div>
+            <small id="usernameHelp" class="field__help">Use the username from your utility account.</small>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <span class="input-wrap__icon" aria-hidden="true">✦</span>
+              <input id="password" name="password" type="password" autocomplete="current-password"
+                     placeholder="Enter your password" required>
+              <button class="input-wrap__action" id="togglePassword" type="button"
+                      aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+
+          <div id="loginError" class="alert alert--error" role="alert" aria-live="assertive" hidden></div>
+          <p id="loginHint" class="form-hint" role="status" aria-live="polite" hidden></p>
+
+          <button id="loginSubmit" class="btn btn--primary btn--block" type="submit">
+            <span class="btn__label">Sign in</span>
+            <span class="btn__spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <section class="demo-box" aria-labelledby="demo-title">
+          <div class="demo-box__head">
+            <h3 id="demo-title">Demo credentials</h3>
+            <span class="tag">Seeded accounts</span>
+          </div>
+          <p>Select an account to fill the form, then choose <strong>Sign in</strong>.</p>
+          <div class="demo-grid">
+            <button type="button" class="demo-account" data-username="admin" data-password="Admin@123">
+              <span class="demo-account__role">Super Admin</span>
+              <span class="demo-account__cred"><code>admin</code> / <code>Admin@123</code></span>
+            </button>
+            <button type="button" class="demo-account" data-username="water_admin" data-password="Water@123">
+              <span class="demo-account__role">Water Dept Admin</span>
+              <span class="demo-account__cred"><code>water_admin</code> / <code>Water@123</code></span>
+            </button>
+            <button type="button" class="demo-account" data-username="analyst" data-password="Analyst@123">
+              <span class="demo-account__role">Analyst</span>
+              <span class="demo-account__cred"><code>analyst</code> / <code>Analyst@123</code></span>
+            </button>
+            <button type="button" class="demo-account" data-username="viewer" data-password="Viewer@123">
+              <span class="demo-account__role">General User</span>
+              <span class="demo-account__cred"><code>viewer</code> / <code>Viewer@123</code></span>
+            </button>
+          </div>
+          <p class="demo-box__foot">
+            Some actions (analysis, simulation, exports) require an admin or analyst role.
+          </p>
+        </section>
+      </div>
+      <p class="login-footer">AquaWatch · Water utility operations platform</p>
+    </section>
+  </main>
+
+  <script src="/static/js/login.js" defer></script>
+</body>
+</html>

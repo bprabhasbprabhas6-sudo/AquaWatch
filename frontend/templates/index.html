@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AquaWatch operations dashboard for water distribution, leakage and maintenance.">
+  <title>Operations dashboard · AquaWatch</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%230e7490' d='M32 4C22 18 12 28 12 40a20 20 0 0 0 40 0C52 28 42 18 32 4Z'/%3E%3Cpath fill='%23fff' d='M24 42a8 8 0 0 0 8 8V26c-5 5-8 10-8 16Z' opacity='.85'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="nav-overlay" id="navOverlay" hidden></div>
+
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand brand--sidebar">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false"><path d="M24 4C16 15 8 24 8 33a16 16 0 0 0 32 0C40 24 32 15 24 4Z"/><path class="brand__mark-detail" d="M17 34a7 7 0 0 0 7 7V20c-4 4-7 9-7 14Z"/></svg>
+        </span>
+        <span class="brand__text">
+          <strong>AquaWatch</strong>
+          <small>Water operations</small>
+        </span>
+      </div>
+
+      <nav class="side-nav" aria-label="Dashboard sections">
+        <p class="side-nav__label">Workspace</p>
+        <a class="side-nav__link is-active" href="#overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>
+          <span>Overview</span>
+        </a>
+        <a class="side-nav__link" href="#network">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm12 10a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM7 10l9 7M7 8l8-2"/></svg>
+          <span>Network</span>
+        </a>
+        <a class="side-nav__link" href="#leakage">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3c-4 5-7 8.5-7 12a7 7 0 0 0 14 0c0-3.5-3-7-7-12Zm0 9a3 3 0 0 1 3 3c0 2-1.4 3-3 3v-6Z"/></svg>
+          <span>Leakage</span>
+        </a>
+        <a class="side-nav__link" href="#alerts">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0-6 6v4l-2 3h16l-2-3V9a6 6 0 0 0-6-6Zm-2 14a2 2 0 0 0 4 0"/></svg>
+          <span>Alerts</span>
+          <span class="side-nav__count" id="navAlertCount" hidden>0</span>
+        </a>
+        <a class="side-nav__link" href="#analytics">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h16M6 16v-5h3v5M11 16V6h3v10M16 16v-7h3v7"/></svg>
+          <span>Analytics</span>
+        </a>
+        <a class="side-nav__link" href="#maintenance">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L4 17v3h3l7.5-7.5a4 4 0 0 0 5.2-5.2l-2.5 2.5-2.5-.7-.7-2.5 2.7-2.5Z"/></svg>
+          <span>Maintenance</span>
+        </a>
+        <a class="side-nav__link" href="#reports">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3h7l4 4v14H7V3Zm7 0v5h4M10 13h5M10 17h5"/></svg>
+          <span>Reports</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="sidebar__status">
+          <span class="status-dot" id="healthDot" aria-hidden="true"></span>
+          <span id="healthBadge" class="sidebar__status-text">Checking system…</span>
+        </div>
+        <div class="user-chip">
+          <span class="user-chip__avatar" id="userInitials" aria-hidden="true">—</span>
+          <span class="user-chip__info">
+            <strong id="userName">Loading user…</strong>
+            <small id="userRole">—</small>
+          </span>
+        </div>
+        <button class="btn btn--ghost-light btn--block" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="icon-btn menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div>
+            <p class="topbar__eyebrow">Operations center</p>
+            <h1 class="topbar__title" id="pageTitle">Overview</h1>
+          </div>
+        </div>
+        <div class="topbar__right">
+          <span class="badge badge--mode" id="dataModeBadge" title="Current source of dashboard readings">Loading mode…</span>
+          <span class="topbar__updated" id="lastUpdated">Loading…</span>
+          <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh dashboard data" title="Refresh data">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="content">
+        <section class="section" id="overview" aria-labelledby="overview-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">System snapshot</p>
+              <h2 id="overview-title">Overview</h2>
+              <p class="section-head__desc">Key performance indicators calculated from recorded network readings.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn--secondary" id="actionAnalyze" type="button">Analyze leakages</button>
+              <button class="btn btn--secondary" id="actionTick" type="button">Simulate tick</button>
+            </div>
+          </div>
+
+          <div class="notice notice--sim" id="simulationNotice" role="note" hidden>
+            <span class="notice__icon" aria-hidden="true">ⓘ</span>
+            <div>
+              <strong>Simulation data in use.</strong>
+              Values shown here are generated by the simulator for demonstration and are
+              <strong>not physical measurements</strong> from field sensors.
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <p class="kpi-card__label">Total distributed</p>
+              <p class="kpi-card__value"><span id="kpiDistributed">—</span><small>L</small></p>
+              <p class="kpi-card__meta">Volume entering the network</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-card__label">Total consumed</p>
+              <p class="kpi-card__value"><span id="kpiConsumed">—</span><small>L</small></p>
+              <p class="kpi-card__meta">Volume reaching consumers</p>
+            </article>
+            <article class="kpi-card kpi-card--warn">
+              <p class="kpi-card__label">Estimated loss</p>
+              <p class="kpi-card__value"><span id="kpiLoss">—</span><small>L</small></p>
+              <p class="kpi-card__meta">Distributed minus consumed</p>
+            </article>
+            <article class="kpi-card kpi-card--good">
+              <p class="kpi-card__label">Distribution efficiency</p>
+              <p class="kpi-card__value"><span id="kpiEfficiency">—</span><small>%</small></p>
+              <p class="kpi-card__meta">Consumed / distributed</p>
+            </article>
+            <article class="kpi-card kpi-card--danger">
+              <p class="kpi-card__label">Active leakage alerts</p>
+              <p class="kpi-card__value"><span id="kpiAlerts">—</span></p>
+              <p class="kpi-card__meta">Open or acknowledged</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-card__label">Pipelines online</p>
+              <p class="kpi-card__value"><span id="kpiPipelines">—</span><small id="kpiPipelinesTotal"></small></p>
+              <p class="kpi-card__meta">Active of registered assets</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-card__label">Active sensors</p>
+              <p class="kpi-card__value"><span id="kpiSensors">—</span></p>
+              <p class="kpi-card__meta">Reporting on the network</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-card__label">Latest reading</p>
+              <p class="kpi-card__value kpi-card__value--sm" id="kpiLatest">—</p>
+              <p class="kpi-card__meta">Average tank level: <span id="kpiTankLevel">—</span>%</p>
+            </article>
+          </div>
+
+          <div class="tank-strip">
+            <div class="tank-strip__head">
+              <h3>Tank levels</h3>
+              <span class="muted">From the latest dashboard snapshot</span>
+            </div>
+            <ul class="tank-strip__list" id="tankLevelList">
+              <li class="muted">Loading tank levels…</li>
+            </ul>
+          </div>
+
+          <div class="chart-grid chart-grid--overview">
+            <article class="card card--chart card--wide">
+              <header class="card__head">
+                <div>
+                  <h3>Consumption over time</h3>
+                  <p class="card__sub">Liters consumed by zone</p>
+                </div>
+                <div class="chart-controls">
+                  <label class="sr-only" for="consumptionGroup">Group consumption by</label>
+                  <select id="consumptionGroup" aria-label="Group consumption by">
+                    <option value="day" selected>By day</option>
+                    <option value="week">By week</option>
+                    <option value="month">By month</option>
+                  </select>
+                  <label class="sr-only" for="consumptionDays">Number of days</label>
+                  <select id="consumptionDays" aria-label="Number of days">
+                    <option value="7">7 days</option>
+                    <option value="30" selected>30 days</option>
+                    <option value="90">90 days</option>
+                  </select>
+                </div>
+              </header>
+              <svg id="consumptionChart" class="chart" viewBox="0 0 900 330" role="img" aria-label="Multi-series line chart of consumption by zone"></svg>
+              <div class="legend" id="consumptionLegend" aria-label="Consumption chart legend"></div>
+            </article>
+
+            <article class="card card--chart">
+              <header class="card__head">
+                <div>
+                  <h3>Distribution efficiency</h3>
+                  <p class="card__sub">Consumed vs. distributed</p>
+                </div>
+              </header>
+              <svg id="efficiencyGauge" class="chart chart--gauge" viewBox="0 0 320 260" role="img" aria-label="Distribution efficiency gauge"></svg>
+              <p class="card__foot" id="gaugeCaption">Waiting for dashboard data…</p>
+            </article>
+
+            <article class="card card--chart">
+              <header class="card__head">
+                <div>
+                  <h3>Consumption by zone</h3>
+                  <p class="card__sub">Totals from the selected period</p>
+                </div>
+              </header>
+              <svg id="zoneChart" class="chart" viewBox="0 0 900 330" role="img" aria-label="Bar chart of consumption by zone"></svg>
+              <div class="legend" id="zoneLegend" aria-label="Zone chart legend"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="network" aria-labelledby="network-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Asset view</p>
+              <h2 id="network-title">Network</h2>
+              <p class="section-head__desc">Zones positioned from their coordinates, with pipeline and tank status.</p>
+            </div>
+          </div>
+
+          <article class="card">
+            <header class="card__head">
+              <div>
+                <h3>Network schematic</h3>
+                <p class="card__sub">Simplified geographic projection — no external map service</p>
+              </div>
+            </header>
+            <svg id="networkMap" class="chart chart--map" viewBox="0 0 900 440" role="img" aria-label="Schematic map of zones, pipelines and tanks"></svg>
+            <div class="legend" id="mapLegend" aria-label="Network map legend"></div>
+          </article>
+
+          <div class="table-grid">
+            <article class="card">
+              <header class="card__head"><h3>Pipelines</h3></header>
+              <div class="table-scroll">
+                <table>
+                  <caption class="sr-only">Registered pipelines with latest flow and pressure</caption>
+                  <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Zone</th><th scope="col">Status</th><th scope="col">Flow in</th><th scope="col">Pressure</th></tr></thead>
+                  <tbody id="pipelinesBody"><tr><td colspan="6" class="table-empty">Loading pipelines…</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+            <article class="card">
+              <header class="card__head"><h3>Water tanks</h3></header>
+              <div class="table-scroll">
+                <table>
+                  <caption class="sr-only">Water tanks with level and capacity</caption>
+                  <thead><tr><th scope="col">Tank</th><th scope="col">Zone</th><th scope="col">Level</th><th scope="col">Capacity</th><th scope="col">Status</th></tr></thead>
+                  <tbody id="tanksBody"><tr><td colspan="5" class="table-empty">Loading tanks…</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="leakage" aria-labelledby="leakage-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Loss detection</p>
+              <h2 id="leakage-title">Leakage</h2>
+              <p class="section-head__desc">Pipeline loss rates and detected leakage events.</p>
+            </div>
+            <div class="section-actions">
+              <button class="btn btn--primary" id="actionAnalyzeLeakage" type="button">Run leakage analysis</button>
+              <span class="inline-status" id="analysisStatus" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div class="chart-grid chart-grid--two">
+            <article class="card card--chart">
+              <header class="card__head">
+                <div>
+                  <h3>Loss by pipeline</h3>
+                  <p class="card__sub">Highest calculated loss percentage first</p>
+                </div>
+              </header>
+              <svg id="lossChart" class="chart" viewBox="0 0 900 340" role="img" aria-label="Bar chart of water loss percentage by pipeline"></svg>
+              <div class="legend" id="lossLegend" aria-label="Loss chart legend"></div>
+            </article>
+            <article class="card">
+              <header class="card__head"><h3>Leakage events</h3></header>
+              <div class="table-scroll table-scroll--tall">
+                <table>
+                  <caption class="sr-only">Recent leakage events</caption>
+                  <thead><tr><th scope="col">Pipeline</th><th scope="col">Severity</th><th scope="col">Loss</th><th scope="col">Confidence</th><th scope="col">Detected</th><th scope="col">Status</th></tr></thead>
+                  <tbody id="leakagesBody"><tr><td colspan="6" class="table-empty">Loading leakage events…</td></tr></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="alerts" aria-labelledby="alerts-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Attention required</p>
+              <h2 id="alerts-title">Active alerts</h2>
+              <p class="section-head__desc">Most recent alerts raised across the network.</p>
+            </div>
+          </div>
+          <article class="card">
+            <div class="table-scroll">
+              <table>
+                <caption class="sr-only">Recent network alerts</caption>
+                <thead><tr><th scope="col">Severity</th><th scope="col">Alert</th><th scope="col">Pipeline</th><th scope="col">Zone</th><th scope="col">Created</th><th scope="col">Status</th></tr></thead>
+                <tbody id="alertsBody"><tr><td colspan="6" class="table-empty">Loading alerts…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="section" id="analytics" aria-labelledby="analytics-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Trends</p>
+              <h2 id="analytics-title">Analytics</h2>
+              <p class="section-head__desc">Pressure behaviour and aggregated water-loss metrics.</p>
+            </div>
+          </div>
+
+          <div class="summary-grid" id="lossSummary" aria-label="Water loss summary">
+            <p class="muted">Loading water-loss summary…</p>
+          </div>
+
+          <article class="card card--chart">
+            <header class="card__head">
+              <div>
+                <h3>Pressure trend</h3>
+                <p class="card__sub">Average pressure by pipeline over the last 72 hours</p>
+              </div>
+            </header>
+            <svg id="pressureChart" class="chart" viewBox="0 0 900 330" role="img" aria-label="Multi-series line chart of network pressure by pipeline"></svg>
+            <div class="legend" id="pressureLegend" aria-label="Pressure chart legend"></div>
+          </article>
+        </section>
+
+        <section class="section" id="maintenance" aria-labelledby="maintenance-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Field planning</p>
+              <h2 id="maintenance-title">Maintenance priorities</h2>
+              <p class="section-head__desc">Pipelines ranked by risk score and supporting reasons.</p>
+            </div>
+          </div>
+          <article class="card">
+            <div class="table-scroll">
+              <table>
+                <caption class="sr-only">Maintenance priorities by pipeline</caption>
+                <thead><tr><th scope="col">Pipeline</th><th scope="col">Zone</th><th scope="col">Priority</th><th scope="col">Score</th><th scope="col">Reasons</th></tr></thead>
+                <tbody id="maintenanceBody"><tr><td colspan="5" class="table-empty">Loading maintenance priorities…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="section" id="reports" aria-labelledby="reports-title">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Outputs</p>
+              <h2 id="reports-title">Reports</h2>
+              <p class="section-head__desc">Download the latest generated report from the backend.</p>
+            </div>
+          </div>
+          <article class="card report-card">
+            <div class="report-card__icon" aria-hidden="true">▤</div>
+            <div class="report-card__body">
+              <h3>Monthly operations report</h3>
+              <p>Includes system summary, alerts, leakage events and asset data. Exports require an admin or analyst role.</p>
+              <p class="inline-status" id="exportStatus" role="status" aria-live="polite"></p>
+            </div>
+            <div class="report-card__actions">
+              <button class="btn btn--primary" id="exportPdf" type="button">Export PDF</button>
+              <button class="btn btn--secondary" id="exportXlsx" type="button">Export XLSX</button>
+            </div>
+          </article>
+        </section>
+
+        <footer class="content-footer">
+          <span>AquaWatch · Intelligent Water Leakage &amp; Distribution Monitoring</span>
+          <span id="footerHealth">System status unknown</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>
